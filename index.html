@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #fdfbfb; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lato', sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    color: #8c1c31;
+    letter-spacing: 0.03em;
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  
+  .hint {
+    font-size: 0.85rem;
+    color: #a86a76;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .msg-wrap {
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    width: 100%;
+  }
+  
+  .msg-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    color: #631121;
+    text-align: center;
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 0.8s ease; 
+    max-width: 400px;
+    padding: 0 1.5rem;
+  }
+  
+  .msg-text.show { opacity: 1; }
+
+  .heart-wrap {
+    position: relative;
+    filter: drop-shadow(0 15px 35px rgba(140, 28, 49, 0.15));
+  }
+
+  .mh {
+    cursor: pointer;
+    transform-origin: 12px 12px; 
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), fill 0.4s ease, stroke 0.4s ease;
+  }
+  
+  .mh:hover { 
+    transform: scale(1.15);
+    filter: brightness(0.95);
+  }
+  
+  .mh.lit { 
+    pointer-events: none; 
+    transform: scale(1);
+  }
+
+  .dots {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #e6d3d6; 
+    transition: background 0.5s ease;
+  }
+  .dot.on { background: #8c1c31; }
+
+</style>
+</head>
+<body>
+
+<h1>Llena el corazón</h1>
+<p class="hint">Descubre lo que siento por ti</p>
+
+<div class="msg-wrap">
+  <div class="msg-text" id="msgText"></div>
+</div>
+
+<div class="heart-wrap">
+  <svg id="mainSvg" viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg" style="width:min(88vw,370px);height:auto;">
+    <defs>
+      <clipPath id="hc">
+        <path d="M170,258 C130,228 40,178 40,108 C40,68 70,44 100,44 C124,44 146,57 170,78 C194,57 216,44 240,44 C270,44 300,68 300,108 C300,178 210,228 170,258Z"/>
+      </clipPath>
+    </defs>
+
+    <path id="heartBody" d="M170,258 C130,228 40,178 40,108 C40,68 70,44 100,44 C124,44 146,57 170,78 C194,57 216,44 240,44 C270,44 300,68 300,108 C300,178 210,228 170,258Z" fill="#f5e6e8" stroke="#dcb5bc" stroke-width="1.5"/>
+
+    <g id="mg" clip-path="url(#hc)"></g>s
+
+    <path d="M170,258 C130,228 40,178 40,108 C40,68 70,44 100,44 C124,44 146,57 170,78 C194,57 216,44 240,44 C270,44 300,68 300,108 C300,178 210,228 170,258Z" fill="none" stroke="#b07d87" stroke-width="1"/>
+  </svg>
+</div>
+
+<div class="dots" id="dots"></div>
+
+<script>
+const MSGS = [
+  "Cada día a tu lado es un regalo hermoso",
+  "Me haces la persona mas afortunada del mundo",
+  "Amo tu sonrisa mas que a nada en esta vida",
+  "Eres mi lugar seguro, mi paz y mi refugio",
+  "Cada latido de este corazón late por ti",
+  "Dejame ser quien comparta tu vida junto a ti",
+  "Mi parte favorita de todos los días es estar contigo",
+  "Me enamoro de ti un poquito más con cada amanecer",
+  "Gracias por dejarme amarte y por quererme tan bonito",
+  "Amemonos como Manolo y Maria" 
+];
+
+// Posiciones simétricas y agrupadas hacia el centro
+const POS = [
+  {x: 170, y: 85},  // Fila 1 - Centro
+  {x: 120, y: 90},  // Fila 1 - Izquierda
+  {x: 220, y: 90},  // Fila 1 - Derecha
+  {x: 170, y: 135}, // Fila 2 - Centro
+  {x: 95,  y: 140}, // Fila 2 - Izquierda
+  {x: 245, y: 140}, // Fila 2 - Derecha
+  {x: 170, y: 185}, // Fila 3 - Centro
+  {x: 135, y: 185}, // Fila 3 - Izquierda
+  {x: 205, y: 185}, // Fila 3 - Derecha
+  {x: 170, y: 230}  // Fila 4 - Punta inferior
+];
+
+const perfectHeartSVG = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+const mg    = document.getElementById('mg');
+const msgEl = document.getElementById('msgText');
+const dotsEl= document.getElementById('dots');
+let filled  = 0;
+let msgTimer= null;
+
+// Crear los puntos de progreso
+for(let i=0; i<10; i++){
+  const d = document.createElement('div');
+  d.className = 'dot'; 
+  d.id = 'd'+i;
+  dotsEl.appendChild(d);
+}
+
+const elegantRed = '#8c1c31';
+const scaleFactor = 1.4; 
+
+POS.forEach((p, i) => {
+  const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+  
+  const tx = p.x - (12 * scaleFactor);
+  const ty = p.y - (12 * scaleFactor);
+  g.setAttribute('transform', `translate(${tx}, ${ty}) scale(${scaleFactor})`);
+
+  const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d', perfectHeartSVG);
+  
+  path.setAttribute('fill', 'rgba(255, 255, 255, 0.7)'); 
+  path.setAttribute('stroke', '#d1a3ab');
+  path.setAttribute('stroke-width', '0.8');
+  path.classList.add('mh');
+  
+  path.addEventListener('click', () => {
+    if(path.classList.contains('lit')) return;
+    
+    path.classList.add('lit');
+    path.setAttribute('fill', elegantRed); 
+    path.setAttribute('stroke', elegantRed);
+    
+    document.getElementById('d'+i).classList.add('on');
+    showMsg(MSGS[i]);
+    filled++;
+    
+    // REDIRECCIÓN DIRECTA
+    if(filled === 10) {
+      // Espera 1.5 segundos para leer la última frase y viaja al enlace
+      setTimeout(() => {
+        window.location.href = "https://canva.link/td7zun4aptn37c2";
+      }, 1500); 
+    }
+  });
+
+  g.appendChild(path);
+  mg.appendChild(g);
+});
+
+function showMsg(txt){
+  msgEl.classList.remove('show');
+  clearTimeout(msgTimer);
+  
+  setTimeout(() => {
+    msgEl.textContent = txt;
+    msgEl.classList.add('show');
+  }, 100);
+  
+  // Aumenté el tiempo del texto a 5 segundos para que se alcance a leer bien
+  msgTimer = setTimeout(() => msgEl.classList.remove('show'), 5000);
+}
+</script>
+</body>
+</html>
